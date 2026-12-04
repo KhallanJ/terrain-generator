@@ -13,7 +13,7 @@ camera.position.set(0, 10, 15);
 camera.lookAt(0, 0, 0);
 
 //Create Plane
-const planeGeo = new THREE.PlaneGeometry(20, 20, 20, 20);
+const planeGeo = new THREE.PlaneGeometry(20, 20, 200, 200);
 planeGeo.rotateX(Math.PI / 2);
 const planeMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
 const plane = new THREE.Mesh(planeGeo, planeMaterial);
@@ -45,13 +45,13 @@ function updateTerrainColours() {
   for (let i = 0; i < positions.count; i++) {
     const height = positions.getY(i);
 
-    if (height < -4) {
+    if (height < -3) {
       // Blue (Water)
       colours[i * 3] = 0.1;
       colours[i * 3 + 1] = 0.3;
       colours[i * 3 + 2] = 0.8;
     }
-    else if (height < -3) {
+    else if (height < -2) {
       // Beige (Sand)
       colours[i * 3] = 0.85;
       colours[i * 3 + 1] = 0.75;
@@ -225,7 +225,7 @@ renderer.domElement.addEventListener('mousedown', (event) => {
 
 })
 
-// Mouse stops when leaving terrain
+// Mouse stops when mouse is released
 window.addEventListener('mouseup', () => {
   isSculpting = false;
 });
