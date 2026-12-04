@@ -15,13 +15,32 @@ camera.lookAt(0, 0, 0);
 //Create Plane
 const planeGeo = new THREE.PlaneGeometry(10, 10, 20, 20);
 planeGeo.rotateX(Math.PI / 2);
-const planeMaterial = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+const planeMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide });
 const plane = new THREE.Mesh(planeGeo, planeMaterial);
 scene.add(plane);
 
 // Calculate colour from geometry
 const colours = new Float32Array(planeGeo.attributes.position.count * 3);
 planeGeo.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+
+// Lighting
+plane.receiveShadow = true;
+plane.castShadow = true;
+// Add ambient lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+scene.add(ambientLight);
+
+// Add sun (directional light)
+const sun = new THREE.DirectionalLight(0xffffff, 2);
+sun.position.set(8, 8, -5);
+sun.castShadow = true;
+scene.add(sun);
+
+sun.shadow.bias = -0.001; // Remove self shadowing
+sun.shadow.normalBias = 0.02; 
+// Increase shadow resoultion
+sun.shadow.mapSize.width = 2048; 
+sun.shadow.mapSize.height = 2048;
 
 //Determine colours
 for (let i = 0; i < colours.length; i += 3) {
@@ -32,21 +51,32 @@ for (let i = 0; i < colours.length; i += 3) {
 
 const positions = planeGeo.attributes.position;
 
+// Use mouse 
+const brushX = 0;
+const brushZ = 0;
+
 for (let i = 0; i < positions.count; i++) {
-  console.log(positions.getY(i));
   const x = positions.getX(i);
   const z = positions.getZ(i);
 
-  if (Math.abs(x) < 2 && Math.abs(z) < 2) {
-    positions.setY(i, 1);
+
+  const distance = Math.sqrt((x - brushX) ** 2 + (z - brushZ) ** 2);
+
+  if (distance < 2) {
+    const height = 1 - (distance / 2);
+    positions.setY(i, height * height * 5);
   }
 }
 positions.needsUpdate = true;
+planeGeo.computeVertexNormals();
 
 
 // Create the renderer
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(window.innerWidth / 1.01, window.innerHeight / 1.06); // Set sizes to my window hieght, avoids scroll wheels
+renderer.setSize(window.innerWidth / 1.01, window.innerHeight / 1.06); // Set sizes to my window hieght, avoids scroll bars
+
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
 document.body.appendChild(renderer.domElement);
 
